@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tic Tac Toe in Go (Web)</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        margin-top: 40px;
+      }
+      table {
+        margin: auto;
+        border-collapse: collapse;
+      }
+      td {
+        width: 80px;
+        height: 80px;
+        font-size: 40px;
+        border: 2px solid #333;
+        cursor: pointer;
+        text-align: center;
+      }
+      td:hover {
+        background-color: #f0f0f0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Go Web Tic Tac Toe</h1>
+    <table id="board"></table>
+    <p id="status"></p>
+    <script>
+      const board = Array(3)
+        .fill()
+        .map(() => Array(3).fill(""));
+      let current = "X";
+      const table = document.getElementById("board");
+      const status = document.getElementById("status");
+
+      function drawBoard() {
+        table.innerHTML = "";
+        for (let i = 0; i < 3; i++) {
+          const row = document.createElement("tr");
+          for (let j = 0; j < 3; j++) {
+            const cell = document.createElement("td");
+            cell.textContent = board[i][j];
+            cell.onclick = () => makeMove(i, j);
+            row.appendChild(cell);
+          }
+          table.appendChild(row);
+        }
+        status.textContent = `Current player: ${current}`;
+      }
+
+      function makeMove(i, j) {
+        if (board[i][j] !== "" || checkWinner()) return;
+        board[i][j] = current;
+        if (checkWinner()) {
+          status.textContent = `🎉 Player ${current} wins!`;
+        } else if (board.flat().every((c) => c)) {
+          status.textContent = "🤝 It's a draw!";
+        } else {
+          current = current === "X" ? "O" : "X";
+          drawBoard();
+        }
+        drawBoard();
+      }
+
+      function checkWinner() {
+        const lines = [
+          [
+            [0, 0],
+            [0, 1],
+            [0, 2],
+          ],
+          [
+            [1, 0],
+            [1, 1],
+            [1, 2],
+          ],
+          [
+            [2, 0],
+            [2, 1],
+            [2, 2],
+          ],
+          [
+            [0, 0],
+            [1, 0],
+            [2, 0],
+          ],
+          [
+            [0, 1],
+            [1, 1],
+            [2, 1],
+          ],
+          [
+            [0, 2],
+            [1, 2],
+            [2, 2],
+          ],
+          [
+            [0, 0],
+            [1, 1],
+            [2, 2],
+          ],
+          [
+            [0, 2],
+            [1, 1],
+            [2, 0],
+          ],
+        ];
+        return lines.some((line) =>
+          line.every(([x, y]) => board[x][y] === current)
+        );
+      }
+
+      drawBoard();
+    </script>
+  </body>
+</html>
